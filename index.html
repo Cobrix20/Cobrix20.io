@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Comercial</title>
+
+<style>
+    :root {
+        --primary: #7144FF;
+        --light: #ffffff;
+        --bg: #f5f7ff;
+        --text: #1b1b1f;
+        --gray: #e6e6e6;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+    }
+
+    .container {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        height: 100vh;
+    }
+
+    /* LEFT PANEL */
+    .panel-left {
+        padding: 40px 60px;
+        background: var(--light);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        position: relative;
+    }
+
+    .logo {
+        width: 220px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .btn-info {
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: none;
+        background: var(--gray);
+        color: var(--text);
+        cursor: pointer;
+        align-self: flex-end;
+        transition: .2s;
+        margin-top: -10px;
+    }
+    .btn-info:hover {
+        background: #cfcfcf;
+    }
+
+    label {
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .input {
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 2px solid var(--gray);
+        font-size: 16px;
+        width: 100%;
+        transition: .2s;
+    }
+    .input:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 4px rgba(113, 68, 255, .4);
+    }
+
+    /* RIGHT PANEL */
+    .panel-right {
+        background: var(--primary);
+        color: var(--light);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 40px;
+        text-align: center;
+        border-radius: 40px 0 0 40px;
+        overflow-y: auto;
+    }
+
+    .price-display {
+        font-size: 50px;
+        font-weight: bold;
+    }
+
+    .result-box {
+        margin-top: 20px;
+        padding: 20px;
+        background: rgba(255,255,255,.12);
+        border-radius: 20px;
+        text-align: left;
+        font-size: 18px;
+        line-height: 32px;
+    }
+
+    .btn {
+        padding: 15px;
+        background: var(--primary);
+        border: none;
+        color: var(--light);
+        font-size: 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: .2s;
+        font-weight: bold;
+    }
+    .btn:hover {
+        background: #5227f5;
+    }
+
+    /* POP-UP INFO EXPLICATIVO */
+    #popupInfo {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .popup-box {
+        position: relative;
+        width: 90%;
+        max-width: 520px;
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        color: black;
+        animation: popupAnim .3s ease;
+        line-height: 26px;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: rgba(0,0,0,0.1);
+        border: none;
+        font-size: 20px;
+        padding: 5px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    @keyframes popupAnim {
+        from { transform: scale(0.6); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: auto;
+        }
+        .panel-right {
+            border-radius: 0;
+        }
+    }
+</style>
+
+<!-- POP-UP PUBLICIDAD -->
+<style>
+    #popup {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    #popup-content {
+        position: relative;
+        cursor: pointer;
+        background: white;
+        padding: 0;
+        border-radius: 18px;
+        overflow: hidden;
+        max-width: 400px;
+        width: 90%;
+        animation: fade .3s ease;
+    }
+
+    #popup-content img {
+        width: 100%;
+        display: block;
+    }
+
+    #popup-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(0,0,0,0.4);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        padding: 4px 8px;
+        cursor: pointer;
+    }
+
+    @keyframes fade {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+</style>
+
+</head>
+<body>
+
+<!-- POP-UP PUBLICIDAD -->
+<div id="popup">
+    <div id="popup-content" onclick="window.open('https://www.leaps.digital/cobrix', '_blank')">
+        <button id="popup-close" onclick="cerrarPopup(event)">X</button>
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgJ_cxETCGqgjXOBhrEcBPT6UL4lsKS3j8iZqx2eZsmoq_xStkzrGQkMq215X9PHsRLU9DYEqyrjNE6lsOXo7CLt1ffV-DBeqHYZ4QIjJQLEzx7QqVDVUGMm7j2R8rMe1tKLWpu_Io81hEbQRm3usj9CZ305oIo_0jp8IaoRZFYESNTYeHA0bw5fsaGfkTP/s500/Basta%20de%20planillas%20sueltas.%20Cobrix%20te%20deja%20manejar%20todo%20desde%20un%20solo%20lugar,%20simple%20y%20sin%20estr%C3%A9s.png" alt="Publicidad">
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="panel-left">
+
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhNlXoyXCNsBhObbc8PxQf1NekC0Ym11dPPejxBbz1eda1cEits1eL23kv8ZzRIr70ZK-zjDXmmkBhH_Ufxgj-ptSQpk8Rci10xk931nnRPvp0KsFQHgea-wvBSfjUkuJ8p2T0mMmL6iwApce0p3Qt7uLDxDXpgkxvbeLvIiRNP85pzy9S99UDpM9_Zuze8/s4726/logotipo%20oscuro.png" class="logo">
+
+        <h1>Calculadora Comercial</h1>
+
+        <button class="btn-info" onclick="abrirInfo()">¿Qué significa cada dato?</button>
+
+        <div>
+            <label>Costo del producto ($)</label>
+            <input type="number" id="costo" class="input" placeholder="Ej: 1500">
+        </div>
+
+        <div>
+            <label>Porcentaje de ganancia (%)</label>
+            <input type="number" id="ganancia" class="input" placeholder="Ej: 50">
+        </div>
+
+        <div>
+            <label>IVA (%)</label>
+            <input type="number" id="iva" class="input" value="21">
+        </div>
+
+        <div>
+            <label>Comisión por tarjeta (%)</label>
+            <input type="number" id="tarjeta" class="input" placeholder="Ej: 7">
+        </div>
+
+        <button class="btn" onclick="calcular()">Calcular precio</button>
+    </div>
+
+    <div class="panel-right">
+        <p>Total sugerido</p>
+        <div id="precioFinal" class="price-display">$0</div>
+
+        <div class="result-box">
+            <p>Ganancia final: <b id="gananciaFinal">$0</b></p>
+            <p>IVA incluido: <b id="ivaMonto">$0</b></p>
+            <p>Margen real: <b id="margenReal">0%</b></p>
+            <p>Markup: <b id="markup">0</b>x</p>
+            <p>Con tarjeta ganás: <b id="gananciaTarjeta">$0</b></p>
+            <p>Precio psicológico: <b id="precioPsico">$0</b></p>
+        </div>
+    </div>
+</div>
+
+<!-- POP-UP EXPLICATIVO -->
+<div id="popupInfo">
+  <div class="popup-box">
+      <button class="close-btn" onclick="cerrarInfo()">✕</button>
+      <h2>Explicación de los resultados</h2>
+
+      <p><b>Ganancia Final:</b> dinero que realmente ganás después de aplicar el porcentaje de ganancia.</p>
+
+      <p><b>IVA incluido:</b> el impuesto sumado al precio final.</p>
+
+      <p><b>Margen real (%):</b> porcentaje que realmente ganás sobre el precio final.</p>
+
+      <p><b>Markup (x veces):</b> indica cuántas veces multiplicaste el costo.</p>
+
+      <p><b>Con tarjeta ganás:</b> resta la comisión del POS.</p>
+
+      <p><b>Precio psicológico:</b> precio optimizado (termina en 9).</p>
+
+      <hr>
+
+      <h3>➡️ Instalar como app (Chrome en PC)</h3>
+      <p>Menú ⋮ → <b>"Instalar Aplicación"</b></p>
+
+      <h3>➡️ Android</h3>
+      <p>⋮ → <b>"Agregar a pantalla principal"</b></p>
+  </div>
+</div>
+
+<script>
+/* ------------ CALCULADORA ------------ */
+function calcular() {
+    let costo = parseFloat(document.getElementById("costo").value);
+    let porcentajeGanancia = parseFloat(document.getElementById("ganancia").value) / 100;
+    let ivaPorcentaje = parseFloat(document.getElementById("iva").value) / 100;
+    let comisionTarjeta = parseFloat(document.getElementById("tarjeta").value) / 100;
+
+    if (isNaN(costo) || isNaN(porcentajeGanancia) || isNaN(ivaPorcentaje)) return;
+
+    let ganancia = costo * porcentajeGanancia;
+    let iva = (costo + ganancia) * ivaPorcentaje;
+    let precioFinal = costo + ganancia + iva;
+
+    let margenReal = (ganancia / precioFinal) * 100;
+    let markup = precioFinal / costo;
+    let gananciaTarjeta = ganancia - (precioFinal * comisionTarjeta);
+    let precioPsico = Math.round(precioFinal / 10) * 10 - 1;
+
+    document.getElementById("precioFinal").innerText = "$" + precioFinal.toFixed(2);
+    document.getElementById("gananciaFinal").innerText = "$" + ganancia.toFixed(2);
+    document.getElementById("ivaMonto").innerText = "$" + iva.toFixed(2);
+    document.getElementById("margenReal").innerText = margenReal.toFixed(2) + "%";
+    document.getElementById("markup").innerText = markup.toFixed(2);
+    document.getElementById("gananciaTarjeta").innerText = "$" + gananciaTarjeta.toFixed(2);
+    document.getElementById("precioPsico").innerText = "$" + precioPsico;
+
+    controlarPublicidad();
+}
+
+/* ------------ POP-UP INFO ------------ */
+function abrirInfo() {
+    document.getElementById("popupInfo").style.display = "flex";
+}
+function cerrarInfo() {
+    document.getElementById("popupInfo").style.display = "none";
+}
+
+/* ------------ POP-UP PUBLICIDAD CADA 15 USOS ------------ */
+function controlarPublicidad() {
+    let contador = parseInt(localStorage.getItem("contador_usos")) || 0;
+    contador++;
+    localStorage.setItem("contador_usos", contador);
+
+    if (contador % 15 === 0) {
+        abrirPopupPublicidad();
+    }
+}
+
+function abrirPopupPublicidad() {
+    document.getElementById("popup").style.display = "flex";
+
+    // cierre automático a los 15 segundos
+    setTimeout(() => {
+        cerrarPopup();
+    }, 20000);
+}
+
+function cerrarPopup(event) {
+    if (event) event.stopPropagation(); // evita que al cerrar abra la URL
+    document.getElementById("popup").style.display = "none";
+}
+</script>
+
+</body>
+</html>
